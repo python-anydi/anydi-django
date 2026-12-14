@@ -23,9 +23,9 @@ def _update_exc_args(exc: Exception) -> None:
 class Operation(BaseOperation):
     signature: ViewSignature
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.dependencies = self.signature.dependencies
+    @property
+    def dependencies(self) -> list[tuple[str, Any]]:
+        return self.signature.dependencies
 
     def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:
         error = self._run_checks(request)
@@ -50,9 +50,9 @@ class Operation(BaseOperation):
 class AsyncOperation(BaseAsyncOperation):
     signature: ViewSignature
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.dependencies = self.signature.dependencies
+    @property
+    def dependencies(self) -> list[tuple[str, Any]]:
+        return self.signature.dependencies
 
     async def run(self, request: HttpRequest, **kw: Any) -> HttpResponseBase:  # type: ignore
         error = await self._run_checks(request)
