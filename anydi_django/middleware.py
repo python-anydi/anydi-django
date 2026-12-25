@@ -1,11 +1,15 @@
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from asgiref.sync import iscoroutinefunction
 from django.http import HttpRequest
 from django.utils.decorators import sync_and_async_middleware
 
 from ._container import container
+
+if TYPE_CHECKING:
+    from inspect import iscoroutinefunction
+else:
+    from asgiref.sync import iscoroutinefunction
 
 
 @sync_and_async_middleware
