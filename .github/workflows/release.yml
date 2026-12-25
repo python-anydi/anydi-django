@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: '3.11'
+      - name: Check the tag against the version
+        run: |
+          tagged="${GITHUB_REF_NAME}"
+          declared="$(uv version --short --frozen)"
+          if [ "$tagged" != "$declared" ]; then
+            echo "The tag says $tagged and pyproject.toml says $declared." >&2
+            exit 1
+          fi
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: Lint
+        run: uv run --locked ty check && uv run --locked ruff check && uv run --locked ruff format --check
+      - name: Run tests
+        run: uv run --locked pytest tests
+      - name: Build
+        run: uv build
+      - name: Publish
+        run: uv publish --trusted-publishing always

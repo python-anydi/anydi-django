@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from operator import getitem
 from typing import Annotated, Any
 
 from anydi import Container
@@ -26,7 +27,7 @@ def register_settings(
             continue
 
         container.register(
-            Annotated[type(setting_value), f"{prefix}{setting_name}"],
+            getitem(Annotated, (type(setting_value), f"{prefix}{setting_name}")),
             _get_setting_value(setting_value),
             scope="singleton",
         )

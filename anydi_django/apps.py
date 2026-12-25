@@ -3,7 +3,7 @@ from __future__ import annotations
 import types
 
 import anydi
-from anydi._container import import_container
+from anydi import import_container
 from django.apps import AppConfig
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
